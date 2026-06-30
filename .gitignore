@@ -1,0 +1,10 @@
+# Generated images / scratch output — keep originals out of the repo
+*.png
+*.jpg
+*.jpeg
+generated_images/
+/tmp/
+
+# OS / editor cruft
+.DS_Store
+*.swp
