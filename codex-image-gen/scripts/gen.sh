@@ -74,12 +74,15 @@ mkdir -p "$GEN_DIR"
 # Only pass flags the chosen codex actually supports.
 EXEC_FLAGS=()
 "$CODEX" exec --help 2>/dev/null | grep -q -- '--skip-git-repo-check' && EXEC_FLAGS+=(--skip-git-repo-check)
+# `${arr[@]+"${arr[@]}"}` instead of plain `"${arr[@]}"`: bash 3.2 (the /bin/bash
+# shipped with macOS) treats an empty array as unset, so `set -u` aborts here
+# whenever the chosen codex has no --skip-git-repo-check.
 
 MARKER="$(mktemp "${TMPDIR:-/tmp}/codex-imggen.XXXXXX")"
 trap 'rm -f "$MARKER"' EXIT
 
 echo ">> generating (this usually takes 30-90s)..." >&2
-"$CODEX" exec "${EXEC_FLAGS[@]}" "$PROMPT" >&2 || { echo "ERROR: codex exec failed" >&2; exit 1; }
+"$CODEX" exec ${EXEC_FLAGS[@]+"${EXEC_FLAGS[@]}"} "$PROMPT" >&2 || { echo "ERROR: codex exec failed" >&2; exit 1; }
 
 # Portable mtime (BSD/macOS `stat -f` vs GNU/Linux `stat -c`).
 file_mtime() { stat -f '%m' "$1" 2>/dev/null || stat -c '%Y' "$1" 2>/dev/null; }
